@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NourishBot — AI Nutrition Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Manrope:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cream:#F7F3EE;--cream2:#F0EAE1;--cream3:#E8DFD3;
+  --esp:#1A1510;--esp2:#2C2218;--esp3:#3D3025;
+  --or:#E8703A;--or2:#F0894E;--am:#D4831E;--pe:#F5C09A;
+  --be:#C8A882;--be2:#B09070;
+  --t1:#1A1510;--t2:#4A3C30;--t3:#7A6858;--t4:#AFA090;
+}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--t1);font-family:'Manrope',sans-serif;overflow-x:hidden}
+
+/* GRAIN */
+body::after{content:'';position:fixed;inset:0;opacity:.022;pointer-events:none;z-index:9999;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:256px}
+
+/* CURSOR DOT */
+.cursor{width:10px;height:10px;background:var(--or);border-radius:50%;position:fixed;pointer-events:none;z-index:10000;transition:transform .15s ease;mix-blend-mode:multiply}
+.cursor-ring{width:40px;height:40px;border:1.5px solid rgba(232,112,58,.4);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:all .25s ease;transform:translate(-50%,-50%)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:rgba(247,243,238,.9);backdrop-filter:blur(20px);border-bottom:1px solid rgba(200,168,130,.15)}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:900;letter-spacing:-.5px;color:var(--t1)}
+.nav-logo span{color:var(--or)}
+.nav-center{display:flex;gap:32px}
+.nav-center a{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);text-decoration:none;transition:color .2s}
+.nav-center a:hover{color:var(--t1)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-tag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);padding:6px 14px;border:1px solid var(--cream3);border-radius:30px}
+.nav-cta{padding:9px 22px;background:var(--esp);color:var(--cream);border-radius:30px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:none;cursor:pointer;transition:all .3s;font-family:'Manrope',sans-serif}
+.nav-cta:hover{background:var(--or);transform:translateY(-1px)}
+
+/* ═══════════════════════════
+   HERO — EDITORIAL MAGAZINE
+═══════════════════════════ */
+.hero{padding-top:64px;min-height:100vh;position:relative;overflow:hidden;background:var(--cream)}
+
+/* hero ambient glow */
+.hero-glow{position:absolute;top:-100px;right:-100px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(232,112,58,.12),transparent 65%);pointer-events:none}
+.hero-glow2{position:absolute;bottom:-100px;left:-80px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(212,131,30,.08),transparent 65%);pointer-events:none}
+
+/* dot grid */
+.hero-dots{position:absolute;inset:0;pointer-events:none;opacity:.25;
+background-image:radial-gradient(circle,rgba(200,168,130,.7) 1px,transparent 1px);background-size:28px 28px}
+
+/* headline block */
+.hero-top{padding:60px 5% 0;display:grid;grid-template-columns:1fr auto;align-items:start;gap:40px;position:relative;z-index:2}
+.hero-eyebrow{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--or);display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.he-line{width:28px;height:1px;background:var(--or)}
+.hero-h1{font-family:'Playfair Display',serif;font-size:clamp(4rem,9vw,9rem);font-weight:900;line-height:.92;letter-spacing:-3px;color:var(--t1)}
+.hero-h1 .italic{font-style:italic;color:var(--or)}
+.hero-h1 .outline{-webkit-text-stroke:2px var(--t1);color:transparent}
+.hero-h1 .outline.or{-webkit-text-stroke:2px var(--or);color:transparent}
+.hero-top-right{display:flex;flex-direction:column;gap:16px;padding-top:20px;min-width:280px}
+.hero-tr-card{padding:16px 18px;background:var(--cream2);border-radius:16px;border:1px solid var(--cream3)}
+.htc-label{font-size:9px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--t4);margin-bottom:6px}
+.htc-val{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--t1);line-height:1}
+.htc-sub{font-size:11px;color:var(--t3);margin-top:3px}
+.htc-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:var(--or);border-radius:20px;font-size:9px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+
+/* scattered image section */
+.hero-stage{position:relative;height:580px;margin:0 5%;z-index:2}
+
+/* main center image */
+.hs-main{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:280px;height:380px;border-radius:28px;overflow:hidden;box-shadow:0 40px 100px rgba(26,21,16,.22);z-index:5}
+.hs-main img{width:100%;height:100%;object-fit:cover;transition:transform 8s ease}
+.hs-main:hover img{transform:scale(1.06)}
+.hs-main-label{position:absolute;bottom:20px;left:20px;right:20px;padding:14px 16px;background:rgba(247,243,238,.92);backdrop-filter:blur(16px);border-radius:14px;border:1px solid rgba(200,168,130,.2)}
+.hml-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.hml-name{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--t1)}
+.hml-cal{font-size:10px;font-weight:800;color:var(--or);background:rgba(232,112,58,.1);padding:2px 8px;border-radius:12px}
+.hml-macros{display:flex;gap:10px}
+.hml-m{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:.04em}
+.hml-m span{color:var(--t1);font-weight:800}
+
+/* floating cards */
+.hs-card{position:absolute;background:var(--cream2);border-radius:20px;overflow:hidden;border:1px solid var(--cream3);box-shadow:0 16px 48px rgba(26,21,16,.14);transition:all .35s;cursor:default}
+.hs-card:hover{transform:translateY(-8px) rotate(0deg)!important;box-shadow:0 28px 70px rgba(26,21,16,.2)}
+.hs-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.hs-card:hover img{transform:scale(1.07)}
+
+.hsc1{width:200px;height:240px;left:2%;top:30px;transform:rotate(-4deg);z-index:3;animation:floatA 7s ease-in-out infinite}
+.hsc2{width:180px;height:200px;right:3%;top:20px;transform:rotate(3deg);z-index:3;animation:floatB 8s ease-in-out infinite;animation-delay:-3s}
+.hsc3{width:160px;height:180px;left:20%;bottom:20px;transform:rotate(2deg);z-index:3;animation:floatA 6s ease-in-out infinite;animation-delay:-5s}
+.hsc4{width:170px;height:190px;right:18%;bottom:10px;transform:rotate(-3deg);z-index:3;animation:floatB 7.5s ease-in-out infinite;animation-delay:-2s}
+.hsc5{width:140px;height:140px;left:38%;top:10px;transform:rotate(1deg);z-index:2;animation:floatA 9s ease-in-out infinite;animation-delay:-4s}
+
+@keyframes floatA{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(-4deg) translateY(-14px)}}
+@keyframes floatB{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-10px)}}
+
+/* pill tags scattered */
+.hs-pill{position:absolute;padding:8px 14px;border-radius:30px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(12px);box-shadow:0 4px 16px rgba(26,21,16,.1);white-space:nowrap;z-index:10;animation:floatA 5s ease-in-out infinite}
+.hsp-or{background:var(--or);color:#fff;top:10%;left:26%;animation-delay:-1s}
+.hsp-cr{background:var(--cream);border:1px solid var(--cream3);color:var(--t2);top:55%;right:25%;animation-delay:-3s}
+.hsp-be{background:var(--esp);color:var(--cream);bottom:15%;left:32%;animation-delay:-5s}
+
+/* hero bottom bar */
+.hero-bottom-bar{display:flex;align-items:center;justify-content:space-between;padding:32px 5%;border-top:1px solid var(--cream3);position:relative;z-index:2}
+.hbb-left{display:flex;gap:40px}
+.hbb-stat .val{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--t1);line-height:1}
+.hbb-stat .lab{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t4);margin-top:3px}
+.hbb-div{width:1px;background:var(--cream3)}
+.hbb-center{max-width:360px}
+.hbb-center p{font-size:14px;color:var(--t3);line-height:1.7}
+.hbb-right{display:flex;gap:12px}
+.btn-esp{padding:14px 30px;background:var(--esp);color:var(--cream);border-radius:40px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:none;cursor:pointer;transition:all .3s;font-family:'Manrope',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-esp:hover{background:var(--or);transform:translateY(-2px);box-shadow:0 12px 40px rgba(232,112,58,.35)}
+.btn-ghost{padding:14px 28px;background:transparent;color:var(--t1);border:1.5px solid var(--cream3);border-radius:40px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .3s;font-family:'Manrope',sans-serif;text-decoration:none}
+.btn-ghost:hover{border-color:var(--or);color:var(--or)}
+
+/* ═══════════════════════════
+   MARQUEE STRIP
+═══════════════════════════ */
+.marquee-strip{background:var(--esp);overflow:hidden;padding:18px 0;position:relative}
+.marquee-track{display:flex;gap:0;animation:marquee 22s linear infinite;white-space:nowrap}
+.marquee-track:hover{animation-play-state:paused}
+.mi{display:inline-flex;align-items:center;gap:10px;padding:0 32px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(247,243,238,.5)}
+.mi-dot{width:5px;height:5px;border-radius:50%;background:var(--or);flex-shrink:0}
+.mi.highlight{color:var(--or)}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ═══════════════════════════
+   BENTO — ASYMMETRIC GRID
+═══════════════════════════ */
+.bento-section{padding:100px 5%}
+.bento-intro{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;margin-bottom:64px}
+.bi-tag{font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--or);display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.bi-tag::before{content:'';width:20px;height:1px;background:var(--or)}
+.bento-h2{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,5vw,5rem);font-weight:900;line-height:.95;letter-spacing:-2px}
+.bento-h2 em{font-style:italic;color:var(--or)}
+.bi-right p{font-size:15px;color:var(--t3);line-height:1.8;max-width:380px}
+.bento-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;grid-template-rows:340px 220px;gap:14px}
+.bc{border-radius:24px;overflow:hidden;position:relative;cursor:pointer;transition:all .4s}
+.bc:hover{transform:translateY(-6px);box-shadow:0 32px 80px rgba(26,21,16,.16)}
+.bc img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.bc:hover img{transform:scale(1.06)}
+.bc-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,21,16,.82) 0%,transparent 55%)}
+.bc-info{position:absolute;bottom:0;left:0;right:0;padding:24px}
+.bc-agent{font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(247,243,238,.5);margin-bottom:6px}
+.bc-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#fff;line-height:1.2;margin-bottom:6px}
+.bc-meta{font-size:10px;font-weight:600;color:rgba(247,243,238,.45)}
+.bc-large{grid-row:1/3}
+.bc-large .bc-name{font-size:1.5rem}
+.bc-plain{padding:24px;background:var(--cream2);border:1px solid var(--cream3)}
+.bc-plain .bc-pnum{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;color:var(--or);line-height:1;margin-bottom:8px}
+.bc-plain .bc-ptitle{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:6px}
+.bc-plain .bc-psub{font-size:12px;color:var(--t3);line-height:1.5}
+
+/* ═══════════════════════════
+   SCANNER — EDITORIAL
+═══════════════════════════ */
+.scan-section{padding:80px 5%;display:grid;grid-template-columns:1fr 1.1fr;gap:80px;align-items:center;background:var(--cream)}
+.scan-left .bi-tag{margin-bottom:14px}
+.scan-left .bento-h2{margin-bottom:20px}
+.scan-left p{font-size:14px;color:var(--t3);line-height:1.8;margin-bottom:40px}
+.scan-steps{display:flex;flex-direction:column;gap:0}
+.ss{display:flex;gap:20px;padding:20px 0;border-bottom:1px solid var(--cream3);align-items:flex-start}
+.ss:last-child{border-bottom:none}
+.ss-n{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--or);line-height:1;flex-shrink:0;width:40px}
+.ss-body .ss-t{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:3px}
+.ss-body .ss-s{font-size:12px;color:var(--t3);line-height:1.55}
+
+/* scanner card */
+.scan-card{background:var(--cream2);border-radius:28px;overflow:hidden;box-shadow:0 24px 80px rgba(26,21,16,.1);border:1px solid var(--cream3)}
+.scan-card-bar{padding:16px 20px;border-bottom:1px solid var(--cream3);display:flex;align-items:center;gap:6px}
+.scb-dot{width:10px;height:10px;border-radius:50%}
+.scd1{background:var(--or)}.scd2{background:var(--am);opacity:.6}.scd3{background:var(--be);opacity:.5}
+.scb-title{margin-left:auto;font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--t4)}
+.scan-dropzone{padding:44px 32px;text-align:center;cursor:pointer;transition:all .35s;position:relative;border:2px dashed transparent}
+.scan-dropzone:hover{border-color:rgba(232,112,58,.3);background:rgba(232,112,58,.025)}
+.scan-icon-wrap{width:88px;height:88px;border-radius:50%;background:var(--cream3);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;position:relative;font-size:34px}
+.scan-icon-wrap::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1.5px dashed rgba(232,112,58,.35);animation:spinring 5s linear infinite}
+.scan-icon-wrap::after{content:'';position:absolute;inset:-16px;border-radius:50%;border:1px dashed rgba(232,112,58,.15);animation:spinring 9s linear infinite reverse}
+@keyframes spinring{to{transform:rotate(360deg)}}
+.sd-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--t1);margin-bottom:8px}
+.sd-sub{font-size:12px;color:var(--t3);line-height:1.6;margin-bottom:20px}
+.sd-formats{display:flex;gap:6px;justify-content:center;margin-bottom:20px}
+.sdf{padding:3px 10px;background:var(--cream3);border-radius:16px;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.sd-divider{display:flex;align-items:center;gap:10px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);margin-bottom:16px}
+.sd-divider::before,.sd-divider::after{content:'';flex:1;height:1px;background:var(--cream3)}
+.sd-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
+.sd-thumb{border-radius:10px;overflow:hidden;aspect-ratio:1;cursor:pointer;transition:all .25s;border:2px solid transparent}
+.sd-thumb:hover{border-color:var(--or);transform:scale(1.06)}
+.sd-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.sd-btn{width:100%;padding:15px;border-radius:16px;border:none;background:var(--esp);color:var(--cream);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .3s;font-family:'Manrope',sans-serif}
+.sd-btn:hover{background:var(--or);transform:translateY(-2px);box-shadow:0 10px 36px rgba(232,112,58,.35)}
+
+/* ═══════════════════════════
+   DASHBOARD — EDITORIAL TABS
+═══════════════════════════ */
+.dash-section{padding:80px 5%}
+.dash-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;flex-wrap:wrap;gap:20px}
+.dash-pill-row{display:flex;gap:6px;padding:5px;background:var(--cream2);border:1px solid var(--cream3);border-radius:50px;margin-bottom:40px}
+.dpr-btn{padding:10px 22px;border-radius:40px;border:none;background:transparent;color:var(--t3);font-size:10px;font-weight:800;font-family:'Manrope',sans-serif;cursor:pointer;transition:all .3s;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.dpr-btn.active{background:var(--esp);color:var(--cream);box-shadow:0 4px 16px rgba(26,21,16,.15)}
+.dpr-btn:hover:not(.active){color:var(--t1);background:var(--cream3)}
+.dash-panel{display:none;animation:pinit .4s ease}
+.dash-panel.active{display:block}
+@keyframes pinit{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Detection output */
+.det-layout{display:grid;grid-template-columns:240px 1fr;gap:20px}
+.det-ctx-stack{display:flex;flex-direction:column;gap:10px}
+.det-ctx{padding:16px 18px;background:var(--cream2);border:1px solid var(--cream3);border-radius:18px}
+.dc-lab{font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--t4);margin-bottom:5px}
+.dc-val{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--t1)}
+.det-items{display:flex;flex-direction:column;gap:10px}
+.det-item{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--cream2);border:1px solid var(--cream3);border-radius:16px;transition:all .3s}
+.det-item:hover{border-color:rgba(232,112,58,.3);transform:translateX(6px);box-shadow:0 4px 20px rgba(26,21,16,.07)}
+.di-img{width:48px;height:48px;border-radius:12px;overflow:hidden;flex-shrink:0}
+.di-img img{width:100%;height:100%;object-fit:cover;display:block}
+.di-name{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.di-p{font-size:11px;color:var(--t3)}
+.di-conf{font-size:9px;font-weight:800;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.08em;margin-left:auto;flex-shrink:0}
+.dch{background:#ECFDF5;color:#16A34A;border:1px solid #BBF7D0}
+.dcm{background:#FFFBEB;color:#B45309;border:1px solid #FDE68A}
+
+/* Nutrition output */
+.nut-layout{display:grid;grid-template-columns:200px 1fr;gap:20px}
+.nut-ring-wrap{padding:24px;background:var(--cream2);border:1px solid var(--cream3);border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.nrw-svg{position:relative;width:140px;height:140px}
+.nrw-svg svg{transform:rotate(-90deg)}
+.nrw-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.nrc-v{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;color:var(--t1);line-height:1}
+.nrc-u{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.nrw-sub{font-size:11px;color:var(--t3);text-align:center;line-height:1.5}
+.nrw-bars{display:flex;flex-direction:column;gap:11px;width:100%}
+.nrb{display:flex;align-items:center;gap:8px}
+.nrb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.nrb-name{font-size:11px;font-weight:600;color:var(--t2);flex:1}
+.nrb-track{flex:2;height:5px;background:var(--cream3);border-radius:3px;overflow:hidden}
+.nrb-fill{height:100%;border-radius:3px}
+.nrb-val{font-size:10px;font-weight:700;color:var(--t1);width:28px;text-align:right}
+.nut-right{display:flex;flex-direction:column;gap:12px}
+.macro-four{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.m4{padding:16px 12px;background:var(--cream2);border:1px solid var(--cream3);border-radius:16px;text-align:center;position:relative;overflow:hidden;transition:all .25s}
+.m4::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.m4p::after{background:var(--or)}.m4c::after{background:var(--am)}.m4f::after{background:var(--be2)}.m4fi::after{background:#22C55E}
+.m4:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(26,21,16,.09)}
+.m4-v{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--t1)}
+.m4-l{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);margin-top:3px}
+.micro-row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.mr-item{padding:12px 8px;background:var(--cream2);border:1px solid var(--cream3);border-radius:14px;text-align:center;transition:all .25s}
+.mr-item:hover{background:var(--cream);border-color:rgba(232,112,58,.2);transform:translateY(-3px)}
+.mr-icon{font-size:18px;margin-bottom:4px}
+.mr-val{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:800;color:var(--or)}
+.mr-name{font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);margin-top:1px}
+.comp-row{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;background:var(--cream2);border:1px solid var(--cream3);border-radius:14px}
+.cr-tag{padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700}
+.crt-y{background:#ECFDF5;color:#16A34A;border:1px solid #BBF7D0}
+.crt-n{background:#FEF2F2;color:#DC2626;border:1px solid #FCA5A5}
+.pit-wrap{background:var(--cream2);border:1px solid var(--cream3);border-radius:16px;overflow:hidden}
+.pit{width:100%;border-collapse:collapse;font-size:12px}
+.pit th{padding:8px 12px;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--t4);text-align:left;border-bottom:1px solid var(--cream3)}
+.pit td{padding:9px 12px;border-bottom:1px solid var(--cream3);color:var(--t2);font-weight:500}
+.pit tr:last-child td{border-bottom:none}
+.pit tr:hover td{background:var(--cream)}
+.pit .pitem-em{color:var(--or);font-weight:800;font-family:'Playfair Display',serif;font-size:.95rem}
+
+/* Health output */
+.health-layout{display:flex;flex-direction:column;gap:14px}
+.hs-banner{padding:26px 28px;background:var(--esp);border-radius:22px;display:flex;align-items:center;gap:22px;position:relative;overflow:hidden}
+.hs-banner::before{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(232,112,58,.2),transparent 70%)}
+.hsb-ring{position:relative;width:76px;height:76px;flex-shrink:0}
+.hsb-ring svg{transform:rotate(-90deg)}
+.hsb-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--or)}
+.hsb-info h3{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800;color:var(--cream);margin-bottom:5px}
+.hsb-info p{font-size:12px;color:rgba(247,243,238,.5);line-height:1.6;max-width:500px}
+.health-grid-4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hg4{padding:18px;background:var(--cream2);border:1px solid var(--cream3);border-radius:20px}
+.hg4-head{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.hg4-gn{color:#16A34A}.hg4-or{color:var(--or)}.hg4-cy{color:#0891B2}.hg4-pu{color:#7C3AED}
+.hg4-items{display:flex;flex-direction:column;gap:8px}
+.hg4-item{font-size:12px;color:var(--t3);display:flex;gap:8px;line-height:1.6}
+.hg4-dot{width:5px;height:5px;border-radius:50%;margin-top:7px;flex-shrink:0}
+
+/* Recipe output */
+.recipe-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.rce{background:var(--cream2);border-radius:22px;overflow:hidden;border:1px solid var(--cream3);transition:all .4s;cursor:pointer}
+.rce:hover{transform:translateY(-8px);box-shadow:0 30px 80px rgba(26,21,16,.16);border-color:rgba(232,112,58,.2)}
+.rce-img{height:210px;overflow:hidden;position:relative}
+.rce-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s;display:block}
+.rce:hover .rce-img img{transform:scale(1.08)}
+.rce-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,21,16,.75) 0%,transparent 55%)}
+.rce-tags{position:absolute;top:12px;left:12px;display:flex;gap:6px}
+.rce-tag{padding:3px 9px;border-radius:16px;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(8px)}
+.rt-or{background:rgba(232,112,58,.85);color:#fff}
+.rt-gn{background:rgba(34,197,94,.85);color:#fff}
+.rce-time{position:absolute;top:12px;right:12px;padding:3px 9px;background:rgba(247,243,238,.9);border-radius:20px;font-size:9px;font-weight:800;color:var(--t1)}
+.rce-btm{position:absolute;bottom:0;left:0;right:0;padding:16px}
+.rce-n{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:#fff;margin-bottom:3px}
+.rce-cal{font-size:9px;color:rgba(255,255,255,.55);font-weight:600}
+.rce-body{padding:16px}
+.rce-macros{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.rcm{text-align:center;padding:8px;background:var(--cream);border-radius:10px}
+.rcm-v{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:900;color:var(--or)}
+.rcm-l{font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--t4);margin-top:1px}
+.rce-steps-title{font-size:8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--t4);margin-bottom:8px}
+.rce-steps{display:flex;flex-direction:column;gap:7px}
+.rce-step{display:flex;gap:8px;align-items:flex-start;font-size:11px;color:var(--t3);line-height:1.55}
+.rce-sn{width:18px;height:18px;border-radius:6px;background:rgba(232,112,58,.12);border:1px solid rgba(232,112,58,.2);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:var(--or);flex-shrink:0;margin-top:1px}
+
+/* ═══════════════════════════
+   FEATURED — EDITORIAL GRID
+═══════════════════════════ */
+.featured-section{padding:80px 5%}
+.feat-h{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px}
+.feat-link{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--or);text-decoration:none;border-bottom:1px solid rgba(232,112,58,.3);padding-bottom:2px}
+.feat-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;grid-template-rows:320px 240px;gap:14px}
+.fg{border-radius:22px;overflow:hidden;position:relative;cursor:pointer;transition:all .4s}
+.fg:hover{transform:translateY(-6px);box-shadow:0 28px 70px rgba(26,21,16,.18)}
+.fg img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.fg:hover img{transform:scale(1.07)}
+.fg-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,21,16,.85) 0%,rgba(26,21,16,.05) 55%)}
+.fg-cont{position:absolute;bottom:0;left:0;right:0;padding:24px 20px}
+.fg-ey{font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(247,243,238,.45);margin-bottom:6px}
+.fg-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#fff;line-height:1.2;margin-bottom:8px}
+.fg-lg .fg-name{font-size:1.6rem}
+.fg-meta{display:flex;gap:10px;align-items:center}
+.fg-cal{font-size:11px;font-weight:800;color:var(--or2)}
+.fg-sep{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.3)}
+.fg-time{font-size:11px;color:rgba(255,255,255,.4)}
+.fg-lg{grid-row:1/3}
+
+/* ═══════════════════════════
+   CATEGORIES — EDITORIAL SCROLL
+═══════════════════════════ */
+.cat-section{padding:80px 5%}
+.cat-scroll{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:48px}
+.cat-card{border-radius:20px;overflow:hidden;position:relative;cursor:pointer;aspect-ratio:.8;transition:all .4s}
+.cat-card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 24px 60px rgba(26,21,16,.16)}
+.cat-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.cat-card:hover img{transform:scale(1.1)}
+.cat-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,21,16,.88) 0%,rgba(26,21,16,.1) 55%)}
+.cat-info{position:absolute;bottom:0;left:0;right:0;padding:18px}
+.cat-icon{font-size:20px;margin-bottom:6px}
+.cat-name{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:3px}
+.cat-count{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.cat-chip{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:12px;font-size:8px;font-weight:800;background:rgba(232,112,58,.7);color:#fff;border:1px solid rgba(232,112,58,.5)}
+
+/* ═══════════════════════════
+   CTA — FULL BLEED
+═══════════════════════════ */
+.cta-full{margin:40px 5% 80px;border-radius:32px;background:var(--esp);overflow:hidden;position:relative}
+.cta-full::before{content:'';position:absolute;right:-80px;top:-80px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(232,112,58,.18),transparent 65%)}
+.cta-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding:90px 64px;position:relative;z-index:1}
+.cta-l .bi-tag{color:var(--or2);margin-bottom:16px}
+.cta-l .bi-tag::before{background:var(--or2)}
+.cta-l h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.8rem);font-weight:900;line-height:.95;letter-spacing:-1.5px;color:var(--cream);margin-bottom:18px}
+.cta-l h2 em{font-style:italic;color:var(--or2)}
+.cta-l p{font-size:13px;color:rgba(247,243,238,.45);line-height:1.8;margin-bottom:32px}
+.cta-btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn-light{padding:14px 32px;background:var(--cream);color:var(--esp);border-radius:40px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border:none;cursor:pointer;transition:all .3s;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-family:'Manrope',sans-serif}
+.btn-light:hover{background:var(--or2);color:#fff;transform:translateY(-2px);box-shadow:0 12px 40px rgba(232,112,58,.4)}
+.btn-outline-light{padding:14px 28px;background:transparent;color:rgba(247,243,238,.5);border:1.5px solid rgba(247,243,238,.15);border-radius:40px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .3s;text-decoration:none;font-family:'Manrope',sans-serif}
+.btn-outline-light:hover{border-color:var(--or2);color:var(--or2)}
+.cta-r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cta-stat{padding:18px;background:rgba(247,243,238,.05);border:1px solid rgba(247,243,238,.08);border-radius:18px;text-align:center}
+.cta-sv{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--or2);line-height:1}
+.cta-sl{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(247,243,238,.3);margin-top:5px;line-height:1.4}
+
+/* FOOTER */
+footer{padding:40px 5% 32px;border-top:1px solid var(--cream3);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+.f-brand{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:900;color:var(--t1)}
+.f-brand span{color:var(--or)}
+.f-note{font-size:10px;color:var(--t4);text-align:center;line-height:1.7}
+.f-links{display:flex;gap:24px}
+.f-links a{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t4);text-decoration:none;transition:color .2s}
+.f-links a:hover{color:var(--or)}
+
+/* SCROLL REVEAL */
+.r{opacity:0;transform:translateY(28px);transition:opacity .85s ease,transform .85s ease}
+.r.v{opacity:1;transform:translateY(0)}
+.rd1{transition-delay:.1s}.rd2{transition-delay:.2s}.rd3{transition-delay:.3s}.rd4{transition-delay:.4s}
+
+/* RULE */
+.rule{height:1px;background:var(--cream3);margin:0 5%}
+
+/* SCROLL */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--cream)}
+::-webkit-scrollbar-thumb{background:var(--cream3);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--or)}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .hero-top{grid-template-columns:1fr}
+  .hero-top-right{display:none}
+  .hs-main{left:50%;transform:translateX(-50%)}
+  .hsc1,.hsc2,.hsc3,.hsc4,.hsc5{display:none}
+  .bento-intro{grid-template-columns:1fr}
+  .bento-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .bc-large{grid-row:auto}
+  .scan-section{grid-template-columns:1fr}
+  .det-layout,.nut-layout,.recipe-grid,.feat-grid,.cta-inner{grid-template-columns:1fr}
+  .cat-scroll{grid-template-columns:repeat(3,1fr)}
+  .fg-lg{grid-row:auto}
+  .macro-four{grid-template-columns:repeat(2,1fr)}
+  .micro-row{grid-template-columns:repeat(3,1fr)}
+  .nav-center{display:none}
+  .health-grid-4{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .cat-scroll{grid-template-columns:1fr 1fr}
+  .hero-h1{font-size:3.5rem;letter-spacing:-1px}
+  .cta-r{grid-template-columns:1fr 1fr}
+  .hbb-left{gap:24px}
+  .hsp-or,.hsp-cr,.hsp-be{display:none}
+}
+/* Scanner controls */
+.mode-btn{flex:1;padding:9px 14px;border-radius:40px;border:none;background:transparent;color:var(--t3);font-size:11px;font-weight:800;font-family:'Manrope',sans-serif;cursor:pointer;transition:all .25s;letter-spacing:.08em;text-transform:uppercase}
+.mode-active{background:var(--esp)!important;color:var(--cream)!important;box-shadow:0 4px 16px rgba(26,21,16,.15)}
+/* Loading skeleton pulse */
+@keyframes skpulse{0%,100%{opacity:.4}50%{opacity:1}}
+.sk{animation:skpulse 1.4s ease-in-out infinite;background:var(--cream3);border-radius:8px}
+/* Rendered dashboard panels */
+.live-detect-ctx{display:flex;flex-direction:column;gap:10px}
+.live-det-items{display:flex;flex-direction:column;gap:10px}
+</style>
+</head>
+<body>
+
+<!-- cursor -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curR"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Nourish<span>Bot</span></div>
+  <div class="nav-center">
+    <a href="#scanner">Analyze</a>
+    <a href="#dashboard">Results</a>
+    <a href="#featured">Recipes</a>
+    <a href="#categories">Goals</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-tag">AI × Groq</span>
+    <button class="nav-cta" onclick="document.getElementById('scanner').scrollIntoView({behavior:'smooth'})">Start Free →</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-dots"></div>
+
+  <div class="hero-top">
+    <div>
+      <div class="hero-eyebrow"><span class="he-line"></span>AI Nutrition Intelligence · Groq × Llama 4 Scout</div>
+      <h1 class="hero-h1">
+        Know<br>
+        <span class="italic">What's</span><br>
+        <span class="outline">Really</span><br>
+        <span class="italic">In Your</span><br>
+        Food<span style="color:var(--or)">.</span>
+      </h1>
+    </div>
+    <div class="hero-top-right">
+      <div class="htc-label">Live Analysis Result</div>
+      <div class="htc-val">482 kcal</div>
+      <div class="htc-sub">Mediterranean Chicken Bowl</div>
+      <div class="htc-badge">✓ High Protein</div>
+      <div style="margin-top:20px">
+        <div class="htc-label">Health Score</div>
+        <div class="htc-val" style="color:var(--or)">8.2<span style="font-size:1.2rem;color:var(--t3)">/10</span></div>
+        <div class="htc-sub">5 agents · &lt;2 seconds · 30+ nutrients</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE STAGE -->
+  <div class="hero-stage">
+    <!-- main -->
+    <div class="hs-main">
+      <img src="static/img/photo6.jpg" alt="Bowl"/>
+      <div class="hs-main-label">
+        <div class="hml-top"><span class="hml-name">Protein Bowl</span><span class="hml-cal">482 kcal</span></div>
+        <div class="hml-macros">
+          <span class="hml-m">P <span>48g</span></span>
+          <span class="hml-m">C <span>42g</span></span>
+          <span class="hml-m">F <span>11g</span></span>
+        </div>
+      </div>
+    </div>
+    <!-- floaters -->
+    <div class="hs-card hsc1"><img src="static/img/photo1.jpg" alt="Salad"/></div>
+    <div class="hs-card hsc2"><img src="static/img/photo2.jpg" alt="Salmon"/></div>
+    <div class="hs-card hsc3"><img src="static/img/photo3.jpg" alt="Vegan"/></div>
+    <div class="hs-card hsc4"><img src="static/img/photo4.jpg" alt="Pizza"/></div>
+    <div class="hs-card hsc5"><img src="static/img/photo5.jpg" alt="Fruit"/></div>
+    <!-- pills -->
+    <div class="hs-pill hsp-or">⚡ Keto Friendly</div>
+    <div class="hs-pill hsp-cr">🌱 Plant-Based</div>
+    <div class="hs-pill hsp-be">🔥 High Protein</div>
+  </div>
+
+  <div class="hero-bottom-bar">
+    <div class="hbb-left">
+      <div class="hbb-stat"><div class="val">5</div><div class="lab">AI Agents</div></div>
+      <div class="hbb-div"></div>
+      <div class="hbb-stat"><div class="val">30+</div><div class="lab">Nutrients</div></div>
+      <div class="hbb-div"></div>
+      <div class="hbb-stat"><div class="val">&lt;2s</div><div class="lab">Speed</div></div>
+      <div class="hbb-div"></div>
+      <div class="hbb-stat"><div class="val">8</div><div class="lab">Filters</div></div>
+    </div>
+    <div class="hbb-center"><p>Upload any meal photo and five AI agents decode every ingredient, macro, vitamin — then craft a personalized chef-quality recipe. Instantly.</p></div>
+    <div class="hbb-right">
+      <a href="#scanner" class="btn-esp">📸 Analyze Meal</a>
+      <a href="#featured" class="btn-ghost">Explore Recipes</a>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <span class="mi highlight"><span class="mi-dot"></span>Food Detection AI</span>
+    <span class="mi"><span class="mi-dot"></span>Nutrition Calculation</span>
+    <span class="mi"><span class="mi-dot"></span>Health Evaluation</span>
+    <span class="mi highlight"><span class="mi-dot"></span>Recipe Intelligence</span>
+    <span class="mi"><span class="mi-dot"></span>30+ Nutrients Tracked</span>
+    <span class="mi"><span class="mi-dot"></span>Sub-2 Second Analysis</span>
+    <span class="mi highlight"><span class="mi-dot"></span>Groq × Llama 4 Scout</span>
+    <span class="mi"><span class="mi-dot"></span>8 Diet Filter Profiles</span>
+    <span class="mi"><span class="mi-dot"></span>Clinical Accuracy</span>
+    <span class="mi highlight"><span class="mi-dot"></span>Food Detection AI</span>
+    <span class="mi"><span class="mi-dot"></span>Nutrition Calculation</span>
+    <span class="mi"><span class="mi-dot"></span>Health Evaluation</span>
+    <span class="mi highlight"><span class="mi-dot"></span>Recipe Intelligence</span>
+    <span class="mi"><span class="mi-dot"></span>30+ Nutrients Tracked</span>
+    <span class="mi"><span class="mi-dot"></span>Sub-2 Second Analysis</span>
+    <span class="mi highlight"><span class="mi-dot"></span>Groq × Llama 4 Scout</span>
+    <span class="mi"><span class="mi-dot"></span>8 Diet Filter Profiles</span>
+    <span class="mi"><span class="mi-dot"></span>Clinical Accuracy</span>
+  </div>
+</div>
+
+<!-- BENTO -->
+<section class="bento-section" id="features">
+  <div class="bento-intro r">
+    <div>
+      <div class="bi-tag">Our Intelligence</div>
+      <h2 class="bento-h2">Five agents.<br><em>One verdict.</em></h2>
+    </div>
+    <div class="bi-right"><p>Each AI agent specializes in one task — detection, calculation, evaluation, recipe crafting, or meal planning. Together they deliver a complete nutritional picture in under 2 seconds.</p></div>
+  </div>
+  <div class="bento-grid">
+    <div class="bc bc-large r">
+      <img src="static/img/photo6.jpg" alt="Food"/>
+      <div class="bc-ov"></div>
+      <div class="bc-info">
+        <div class="bc-agent">Agent 01 · Llama 4 Scout</div>
+        <div class="bc-name">Visual Food Detection & Portion Analysis</div>
+        <div class="bc-meta">Identifies every ingredient · Estimates portions · High confidence</div>
+      </div>
+    </div>
+    <div class="bc bc-plain r rd1">
+      <div class="bc-plain-pnum" style="font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;color:var(--or);line-height:1;margin-bottom:8px">30+</div>
+      <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:6px">Nutrients Tracked</div>
+      <div style="font-size:12px;color:var(--t3);line-height:1.5">Macros, micros, vitamins, minerals — computed against USDA data</div>
+    </div>
+    <div class="bc bc-plain r rd2" style="background:var(--esp)">
+      <div style="font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;color:var(--or2);line-height:1;margin-bottom:8px">8.2</div>
+      <div style="font-size:13px;font-weight:700;color:var(--cream);margin-bottom:6px">Health Score</div>
+      <div style="font-size:12px;color:rgba(247,243,238,.45);line-height:1.5">Personalized evaluation with clinical recommendations and smart swaps</div>
+    </div>
+    <div class="bc r rd1" style="height:220px">
+      <img src="static/img/photo7.jpg" alt="Salmon"/>
+      <div class="bc-ov"></div>
+      <div class="bc-info">
+        <div class="bc-agent">Agent 04 · Chef AI</div>
+        <div class="bc-name">Recipe Generation</div>
+      </div>
+    </div>
+    <div class="bc r rd2" style="height:220px">
+      <img src="static/img/photo8.jpg" alt="Bowl"/>
+      <div class="bc-ov"></div>
+      <div class="bc-info">
+        <div class="bc-agent">Agent 05 · Planner</div>
+        <div class="bc-name">3-Day Meal Plans</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- SCANNER -->
+<section class="scan-section" id="scanner">
+  <div class="scan-left r">
+    <div class="bi-tag">AI Scanner</div>
+    <h2 class="bento-h2">Drop a photo.<br><em>Decode it.</em></h2>
+    <p>Our visual pipeline identifies every ingredient and portion in milliseconds, then calculates a full clinical nutrition profile — automatically and with clinical precision.</p>
+    <div class="scan-steps">
+      <div class="ss"><div class="ss-n">01</div><div class="ss-body"><div class="ss-t">Upload your meal photo</div><div class="ss-s">JPEG, PNG, WEBP, HEIC or webcam capture</div></div></div>
+      <div class="ss"><div class="ss-n">02</div><div class="ss-body"><div class="ss-t">Set mission mode & dietary filter</div><div class="ss-s">Analysis or recipe generation · 8 diet profiles</div></div></div>
+      <div class="ss"><div class="ss-n">03</div><div class="ss-body"><div class="ss-t">Receive full AI intelligence report</div><div class="ss-s">Nutrition, health score, recommendations, recipe</div></div></div>
+    </div>
+  </div>
+  <div class="scan-card r rd2">
+    <div class="scan-card-bar">
+      <div class="scb-dot scd1"></div><div class="scb-dot scd2"></div><div class="scb-dot scd3"></div>
+      <div class="scb-title">NourishBot · AI Scanner</div>
+    </div>
+    <!-- Hidden file input -->
+    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileSelect(event)"/>
+    <div class="scan-dropzone" id="dropzone"
+         onclick="document.getElementById('fileInput').click()"
+         ondragover="event.preventDefault();this.style.borderColor='rgba(232,112,58,.5)'"
+         ondragleave="this.style.borderColor='transparent'"
+         ondrop="event.preventDefault();this.style.borderColor='transparent';handleDrop(event)">
+      <!-- Preview (hidden until image selected) -->
+      <div id="imgPreviewWrap" style="display:none;margin-bottom:16px;position:relative">
+        <img id="imgPreview" style="width:100%;max-height:180px;object-fit:cover;border-radius:14px;display:block" alt="preview"/>
+        <button onclick="clearImage(event)" style="position:absolute;top:8px;right:8px;background:rgba(26,21,16,.7);color:#F7F3EE;border:none;border-radius:50%;width:26px;height:26px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">✕</button>
+      </div>
+      <!-- Default drop UI (hidden when image selected) -->
+      <div id="dropUI">
+        <div class="scan-icon-wrap"><div>📷</div></div>
+        <div class="sd-title">Scan Your Meal</div>
+        <div class="sd-sub">Drag & drop a food photo, or tap to upload from your device</div>
+        <div class="sd-formats"><span class="sdf">JPG</span><span class="sdf">PNG</span><span class="sdf">WEBP</span><span class="sdf">HEIC</span></div>
+        <div class="sd-divider">or choose a sample</div>
+        <div class="sd-thumbs" onclick="event.stopPropagation()">
+          <div class="sd-thumb" onclick="loadSample('static/img/photo1.jpg')"><img src="static/img/photo1.jpg" alt="Bowl"/></div>
+          <div class="sd-thumb" onclick="loadSample('static/img/photo2.jpg')"><img src="static/img/photo2.jpg" alt="Salmon"/></div>
+          <div class="sd-thumb" onclick="loadSample('static/img/photo3.jpg')"><img src="static/img/photo3.jpg" alt="Vegan"/></div>
+          <div class="sd-thumb" onclick="loadSample('static/img/photo4.jpg')"><img src="static/img/photo4.jpg" alt="Salad"/></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls (outside dropzone click area) -->
+    <div style="padding:0 20px 8px" onclick="event.stopPropagation()">
+      <!-- Workflow toggle -->
+      <div style="margin-bottom:10px">
+        <div style="font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--t4);margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:14px;height:1px;background:var(--or);display:inline-block"></span>Mission Mode</div>
+        <div style="display:flex;gap:6px;padding:4px;background:var(--cream3);border-radius:40px">
+          <button id="btn-analysis" class="mode-btn mode-active" onclick="setMode('Analysis Workflow')">🔍 Analysis</button>
+          <button id="btn-recipe"   class="mode-btn"             onclick="setMode('Recipe Workflow')">🍳 Recipe</button>
+        </div>
+      </div>
+      <!-- Dietary filter -->
+      <div style="margin-bottom:10px">
+        <div style="font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--t4);margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:14px;height:1px;background:var(--or);display:inline-block"></span>Dietary Filter</div>
+        <select id="dietFilter" style="width:100%;padding:10px 14px;background:var(--cream3);border:1px solid rgba(200,168,130,.4);border-radius:12px;color:var(--t1);font-size:13px;font-family:'Manrope',sans-serif;outline:none;cursor:pointer">
+          <option>None</option><option>Vegan</option><option>Vegetarian</option><option>Gluten-Free</option>
+          <option>Keto</option><option>Paleo</option><option>Low-Sodium</option><option>Diabetic-Friendly</option>
+        </select>
+      </div>
+      <!-- Custom goal -->
+      <div style="margin-bottom:14px">
+        <div style="font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--t4);margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:14px;height:1px;background:var(--or);display:inline-block"></span>Custom Goal</div>
+        <textarea id="userGoal" rows="2" placeholder="e.g. under 500 cal · high protein · avoid nuts..." style="width:100%;padding:10px 14px;background:var(--cream3);border:1px solid rgba(200,168,130,.4);border-radius:12px;color:var(--t1);font-size:13px;font-family:'Manrope',sans-serif;outline:none;resize:none;line-height:1.6"></textarea>
+      </div>
+      <button class="sd-btn" id="analyzeBtn" onclick="runAnalysis()">Run AI Analysis →</button>
+      <!-- Live progress bar -->
+      <div id="progressBar" style="display:none;margin-top:12px">
+        <div style="height:4px;background:var(--cream3);border-radius:4px;overflow:hidden;margin-bottom:6px">
+          <div id="progressFill" style="height:100%;width:0%;background:linear-gradient(90deg,var(--or),var(--am));border-radius:4px;transition:width .5s ease"></div>
+        </div>
+        <div id="progressLabel" style="font-size:10px;font-weight:700;color:var(--or);letter-spacing:.06em;text-align:center"></div>
+      </div>
+      <div id="scanStatus" style="text-align:center;font-size:11px;color:var(--t3);margin-top:6px;min-height:18px"></div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- DASHBOARD -->
+<section class="dash-section" id="dashboard">
+  <div class="dash-top r">
+    <div>
+      <div class="bi-tag">Intelligence Output</div>
+      <h2 class="bento-h2" style = "padding: 15px;">Your meal,<br><em>fully decoded.</em></h2>
+      <div class="bi-right" style ="font-size: 20px;"><p>Switch to recipe mode to view detailed recipes.</p></div>
+    </div>
+    <a href="#" style="font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--or);text-decoration:none;border-bottom:1px solid rgba(232,112,58,.3);padding-bottom:2px">Full report →</a>
+  </div>
+  <div class="dash-pill-row">
+    <button class="dpr-btn active" onclick="switchTab('detect',this)">🔍 Detection</button>
+    <button class="dpr-btn" onclick="switchTab('nutrition',this)">📊 Nutrition</button>
+    <button class="dpr-btn" onclick="switchTab('health',this)">💡 Health</button>
+    <button class="dpr-btn" onclick="switchTab('recipe',this)">🍳 Recipe</button>
+  </div>
+
+  <!-- Detection -->
+  <div class="dash-panel active" id="panel-detect">
+    <div class="det-layout">
+      <div class="det-ctx-stack">
+        <div class="det-ctx"><div class="dc-lab">Meal Type</div><div class="dc-val">🍽️ Lunch</div></div>
+        <div class="det-ctx"><div class="dc-lab">Cuisine</div><div class="dc-val">🌍 Mediterranean</div></div>
+        <div class="det-ctx"><div class="dc-lab">Presentation</div><div class="dc-val">🏠 Home-cooked</div></div>
+        <div class="det-ctx"><div class="dc-lab">Confidence</div><div class="dc-val" style="color:#16A34A">✓ High · 5 Items</div></div>
+      </div>
+      <div class="det-items">
+        <div class="det-item"><div class="di-img"><img src="static/img/photo6.jpg" alt=""/></div><div><div class="di-name">Grilled Chicken Breast</div><div class="di-p">~180g · 1 medium fillet</div></div><span class="di-conf dch" style="margin-left:auto">High</span></div>
+        <div class="det-item"><div class="di-img"><img src="static/img/photo7.jpg" alt=""/></div><div><div class="di-name">Steamed Broccoli</div><div class="di-p">~120g · 1 cup florets</div></div><span class="di-conf dch" style="margin-left:auto">High</span></div>
+        <div class="det-item"><div class="di-img"><img src="static/img/photo8.jpg" alt=""/></div><div><div class="di-name">Brown Rice</div><div class="di-p">~150g · ¾ cup cooked</div></div><span class="di-conf dch" style="margin-left:auto">High</span></div>
+        <div class="det-item"><div class="di-img"><img src="static/img/photo9.jpg" alt=""/></div><div><div class="di-name">Olive Oil Drizzle</div><div class="di-p">~8ml · ½ tbsp</div></div><span class="di-conf dcm" style="margin-left:auto">Medium</span></div>
+        <div class="det-item"><div class="di-img"><img src="static/img/photo10.jpg" alt=""/></div><div><div class="di-name">Lemon Wedge</div><div class="di-p">~15g · 1 small</div></div><span class="di-conf dcm" style="margin-left:auto">Medium</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nutrition -->
+  <div class="dash-panel" id="panel-nutrition">
+    <div class="nut-layout">
+      <div class="nut-ring-wrap">
+        <div class="nrw-svg">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="58" fill="none" stroke="#E8DFD3" stroke-width="9"/>
+            <circle cx="70" cy="70" r="58" fill="none" stroke="#E8703A" stroke-width="9" stroke-dasharray="364.4" stroke-dashoffset="73" stroke-linecap="round"/>
+          </svg>
+          <div class="nrw-center"><div class="nrc-v">482</div><div class="nrc-u">kcal</div></div>
+        </div>
+        <div class="nrw-sub">Well-balanced<br>80% of lunch target</div>
+        <div class="nrw-bars">
+          <div class="nrb"><div class="nrb-dot" style="background:#E8703A"></div><div class="nrb-name">Protein</div><div class="nrb-track"><div class="nrb-fill" id="nbar-p" style="width:0%;background:#E8703A"></div></div><div class="nrb-val">48g</div></div>
+          <div class="nrb"><div class="nrb-dot" style="background:#D4831E"></div><div class="nrb-name">Carbs</div><div class="nrb-track"><div class="nrb-fill" id="nbar-c" style="width:0%;background:#D4831E"></div></div><div class="nrb-val">42g</div></div>
+          <div class="nrb"><div class="nrb-dot" style="background:#C8A882"></div><div class="nrb-name">Fat</div><div class="nrb-track"><div class="nrb-fill" id="nbar-f" style="width:0%;background:#C8A882"></div></div><div class="nrb-val">11g</div></div>
+          <div class="nrb"><div class="nrb-dot" style="background:#22C55E"></div><div class="nrb-name">Fiber</div><div class="nrb-track"><div class="nrb-fill" id="nbar-fi" style="width:0%;background:#22C55E"></div></div><div class="nrb-val">7g</div></div>
+        </div>
+      </div>
+      <div class="nut-right">
+        <div class="macro-four">
+          <div class="m4 m4p"><div class="m4-v">48g</div><div class="m4-l">Protein</div></div>
+          <div class="m4 m4c"><div class="m4-v">42g</div><div class="m4-l">Carbs</div></div>
+          <div class="m4 m4f"><div class="m4-v">11g</div><div class="m4-l">Fat</div></div>
+          <div class="m4 m4fi"><div class="m4-v">7g</div><div class="m4-l">Fiber</div></div>
+        </div>
+        <div class="micro-row">
+          <div class="mr-item"><div class="mr-icon">🧂</div><div class="mr-val">186mg</div><div class="mr-name">Sodium</div></div>
+          <div class="mr-item"><div class="mr-icon">🫀</div><div class="mr-val">680mg</div><div class="mr-name">Potassium</div></div>
+          <div class="mr-item"><div class="mr-icon">🦷</div><div class="mr-val">62mg</div><div class="mr-name">Calcium</div></div>
+          <div class="mr-item"><div class="mr-icon">🩸</div><div class="mr-val">2.4mg</div><div class="mr-name">Iron</div></div>
+          <div class="mr-item"><div class="mr-icon">🍋</div><div class="mr-val">28mg</div><div class="mr-name">Vit C</div></div>
+          <div class="mr-item"><div class="mr-icon">☀️</div><div class="mr-val">4 IU</div><div class="mr-name">Vit D</div></div>
+        </div>
+        <div class="comp-row">
+          <span class="cr-tag crt-y">✓ Vegetarian</span><span class="cr-tag crt-y">✓ Gluten-Free</span><span class="cr-tag crt-y">✓ Low-Sodium</span><span class="cr-tag crt-n">✗ Vegan</span><span class="cr-tag crt-n">✗ Keto</span>
+        </div>
+        <div class="pit-wrap">
+          <table class="pit">
+            <thead><tr><th>Item</th><th>Kcal</th><th>Protein</th><th>Carbs</th><th>Fat</th></tr></thead>
+            <tbody>
+              <tr><td>Chicken Breast</td><td class="pitem-em">210</td><td>39g</td><td>0g</td><td>5g</td></tr>
+              <tr><td>Brown Rice</td><td class="pitem-em">165</td><td>4g</td><td>35g</td><td>1g</td></tr>
+              <tr><td>Broccoli</td><td class="pitem-em">42</td><td>4g</td><td>7g</td><td>0g</td></tr>
+              <tr><td>Olive Oil</td><td class="pitem-em">65</td><td>0g</td><td>0g</td><td>7g</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Health -->
+  <div class="dash-panel" id="panel-health">
+    <div class="health-layout">
+      <div class="hs-banner">
+        <div class="hsb-ring">
+          <svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" stroke="rgba(232,112,58,.2)" stroke-width="7"/><circle cx="38" cy="38" r="30" fill="none" stroke="#E8703A" stroke-width="7" stroke-dasharray="188.5" stroke-dashoffset="34" stroke-linecap="round"/></svg>
+          <div class="hsb-num">8.2</div>
+        </div>
+        <div class="hsb-info"><h3>Health Score — 8.2 / 10</h3><p>Exceptional macronutrient balance. High-protein, fiber-rich, minimally processed. Ideal for active individuals targeting lean muscle and clean energy output.</p></div>
+      </div>
+      <div class="health-grid-4">
+        <div class="hg4"><div class="hg4-head hg4-gn">✅ Strengths</div><div class="hg4-items"><div class="hg4-item"><span class="hg4-dot" style="background:#16A34A"></span>Exceptional protein density (48g) — supports muscle synthesis and satiety 4–5 hours</div><div class="hg4-item"><span class="hg4-dot" style="background:#16A34A"></span>Cruciferous sulforaphane from broccoli — anti-inflammatory and gut microbiome support</div><div class="hg4-item"><span class="hg4-dot" style="background:#16A34A"></span>Heart-healthy MUFA from olive oil — aligns with Mediterranean longevity research</div></div></div>
+        <div class="hg4"><div class="hg4-head hg4-or">⚠️ Gaps</div><div class="hg4-items"><div class="hg4-item"><span class="hg4-dot" style="background:var(--or)"></span>Low calcium (~62mg vs 1000mg DRI) — no dairy or fortified alternative detected</div><div class="hg4-item"><span class="hg4-dot" style="background:var(--or)"></span>Vitamin D insufficient — ~4 IU vs 600 IU recommended daily intake</div></div></div>
+        <div class="hg4"><div class="hg4-head hg4-cy">🎯 Recommendations</div><div class="hg4-items"><div class="hg4-item"><span class="hg4-dot" style="background:#0891B2"></span>Add parmesan or Greek yogurt for +300mg calcium at minimal caloric cost</div><div class="hg4-item"><span class="hg4-dot" style="background:#0891B2"></span>Add ½ avocado: +345mg potassium, improved micronutrient density</div><div class="hg4-item"><span class="hg4-dot" style="background:#0891B2"></span>10-min sunlight post-meal boosts Vitamin D synthesis significantly</div></div></div>
+        <div class="hg4"><div class="hg4-head hg4-pu">🔄 Smart Swaps</div><div class="hg4-items"><div class="hg4-item"><span class="hg4-dot" style="background:#7C3AED"></span>Brown rice → quinoa: +3g protein, +2g fiber, all 9 essential amino acids, same calories</div><div class="hg4-item"><span class="hg4-dot" style="background:#7C3AED"></span>Add spinach: +2.7mg iron, +145µg folate, negligible calories</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recipe -->
+  <div class="dash-panel" id="panel-recipe">
+    <div class="recipe-grid">
+      <div class="rce">
+        <div class="rce-img"><img src="static/img/photo12.jpg" alt=""/><div class="rce-ov"></div><div class="rce-tags"><span class="rce-tag rt-or">High-Protein</span><span class="rce-tag rt-gn">Clean</span></div><div class="rce-time">⏱ 32 min</div><div class="rce-btm"><div class="rce-n">Herb-Crusted Mediterranean Chicken Bowl</div><div class="rce-cal">🔥 510 kcal per serving</div></div></div>
+        <div class="rce-body"><div class="rce-macros"><div class="rcm"><div class="rcm-v">52g</div><div class="rcm-l">Protein</div></div><div class="rcm"><div class="rcm-v">44g</div><div class="rcm-l">Carbs</div></div><div class="rcm"><div class="rcm-v">12g</div><div class="rcm-l">Fat</div></div></div><div class="rce-steps-title">Instructions</div><div class="rce-steps"><div class="rce-step"><span class="rce-sn">1</span>Cook brown rice. Butterfly chicken, pat dry for a golden sear.</div><div class="rce-step"><span class="rce-sn">2</span>Coat with olive oil, garlic, oregano, paprika. Marinate 5 min.</div><div class="rce-step"><span class="rce-sn">3</span>Sear 6 min per side to 74°C. Rest 3 min, slice diagonally.</div><div class="rce-step"><span class="rce-sn">4</span>Steam broccoli 4–5 min. Assemble with fresh lemon and parsley.</div></div></div>
+      </div>
+      <div class="rce">
+        <div class="rce-img"><img src="static/img/photo8.jpg" alt=""/><div class="rce-ov"></div><div class="rce-tags"><span class="rce-tag rt-gn">Vegan</span></div><div class="rce-time">⏱ 15 min</div><div class="rce-btm"><div class="rce-n">Roasted Veggie Power Bowl</div><div class="rce-cal">🔥 380 kcal per serving</div></div></div>
+        <div class="rce-body"><div class="rce-macros"><div class="rcm"><div class="rcm-v">18g</div><div class="rcm-l">Protein</div></div><div class="rcm"><div class="rcm-v">52g</div><div class="rcm-l">Carbs</div></div><div class="rcm"><div class="rcm-v">10g</div><div class="rcm-l">Fat</div></div></div><div class="rce-steps-title">Vegan Adaptation</div><div class="rce-steps"><div class="rce-step"><span class="rce-sn">1</span>Press firm tofu 20 min, cube, marinate in soy, garlic, sesame.</div><div class="rce-step"><span class="rce-sn">2</span>Roast tofu + broccoli at 220°C for 18 min until caramelized.</div><div class="rce-step"><span class="rce-sn">3</span>Serve over brown rice with tahini drizzle and sesame seeds.</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- FEATURED -->
+<section class="featured-section" id="featured">
+  <div class="feat-h r">
+    <div>
+      <div class="bi-tag">Featured Collection</div>
+      <h2 class="bento-h2">Chef-curated,<br><em>AI-verified.</em></h2>
+    </div>
+    <a href="#" class="feat-link">View all →</a>
+  </div>
+  <div class="feat-grid">
+    <div class="fg fg-lg r">
+      <img src="static/img/photo11.jpg" alt=""/>
+      <div class="fg-ov"></div>
+      <div class="fg-cont"><div class="fg-ey">Chef's Signature · AI Verified</div><div class="fg-name">The Ultimate Protein Power Bowl</div><div class="fg-meta"><span class="fg-cal">🔥 582 kcal</span><span class="fg-sep"></span><span class="fg-time">⏱ 25 min</span><span class="fg-sep"></span><span class="fg-time">💪 52g protein</span></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="fg r rd1" style="height:220px"><img src="static/img/photo12.jpg" alt=""/><div class="fg-ov"></div><div class="fg-cont"><div class="fg-ey">Vegan · Low-Cal</div><div class="fg-name" style="font-size:.95rem">Asian Rainbow Salad</div><div class="fg-meta"><span class="fg-cal">🔥 280 kcal</span><span class="fg-sep"></span><span class="fg-time">⏱ 10 min</span></div></div></div>
+      <div class="fg r rd2" style="height:220px"><img src="static/img/photo13.jpg" alt=""/><div class="fg-ov"></div><div class="fg-cont"><div class="fg-ey">Keto · Omega-3</div><div class="fg-name" style="font-size:.95rem">Pan-Seared Salmon</div><div class="fg-meta"><span class="fg-cal">🔥 445 kcal</span><span class="fg-sep"></span><span class="fg-time">⏱ 18 min</span></div></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="fg r rd2" style="height:220px"><img src="static/img/photo13.jpg" alt=""/><div class="fg-ov"></div><div class="fg-cont"><div class="fg-ey">Vegan · Gut Health</div><div class="fg-name" style="font-size:.95rem">Buddha Grain Bowl</div><div class="fg-meta"><span class="fg-cal">🔥 390 kcal</span><span class="fg-sep"></span><span class="fg-time">⏱ 20 min</span></div></div></div>
+      <div class="fg r rd3" style="height:220px"><img src="static/img/photo3.jpg" alt=""/><div class="fg-ov"></div><div class="fg-cont"><div class="fg-ey">Raw · Antioxidant</div><div class="fg-name" style="font-size:.95rem">Tropical Detox Bowl</div><div class="fg-meta"><span class="fg-cal">🔥 220 kcal</span><span class="fg-sep"></span><span class="fg-time">⏱ 5 min</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- CTA -->
+<div class="cta-full r">
+  <div class="cta-inner">
+    <div class="cta-l">
+      <div class="bi-tag" style="color:var(--or2)">Get Started · Free</div>
+      <h2>Ready to know<br>what's <em>really</em><br>in your food?</h2>
+      <p>Upload any meal photo and let five AI agents reveal every calorie, macro, vitamin, and smart recommendation — in under two seconds. No signup required.</p>
+      <div class="cta-btns">
+        <a href="#scanner" class="btn-light">📸 Analyze First Meal</a>
+        <a href="#featured" class="btn-outline-light">Browse Recipes →</a>
+      </div>
+    </div>
+    <div class="cta-r">
+      <div class="cta-stat"><div class="cta-sv">5</div><div class="cta-sl">AI Agents working simultaneously</div></div>
+      <div class="cta-stat"><div class="cta-sv">30+</div><div class="cta-sl">Nutrients tracked per meal</div></div>
+      <div class="cta-stat"><div class="cta-sv">&lt;2s</div><div class="cta-sl">Complete analysis speed</div></div>
+      <div class="cta-stat"><div class="cta-sv">8</div><div class="cta-sl">Dietary filter profiles</div></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="f-brand">Nourish<span>Bot</span></div>
+  <div class="f-note">Powered by Groq · Llama 4 Scout · Llama 3 70B<br><span style="font-size:9px;color:var(--t4)">⚕️ For informational purposes only. Not medical advice.</span></div>
+  <div class="f-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">GitHub</a><a href="#">API</a></div>
+</footer>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let currentImageB64 = null;
+let currentMode = 'Analysis Workflow';
+
+// ── Cursor ─────────────────────────────────────────────────────────────────
+const cur = document.getElementById('cur');
+const curR = document.getElementById('curR');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.left = (mx-5)+'px'; cur.style.top = (my-5)+'px';
+});
+(function animCursor(){
+  rx += (mx - rx) * .12; ry += (my - ry) * .12;
+  curR.style.left = rx+'px'; curR.style.top = ry+'px';
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll('button,a,.bc,.cat-card,.rce,.fg,.hs-card,.scan-thumb,.det-item').forEach(el => {
+  el.addEventListener('mouseenter', () => { cur.style.transform='scale(2.5)'; curR.style.transform='translate(-50%,-50%) scale(1.5)'; curR.style.borderColor='rgba(232,112,58,.7)'; });
+  el.addEventListener('mouseleave', () => { cur.style.transform='scale(1)'; curR.style.transform='translate(-50%,-50%) scale(1)'; curR.style.borderColor='rgba(232,112,58,.4)'; });
+});
+
+// ── Tab switching ──────────────────────────────────────────────────────────
+function switchTab(id, btn) {
+  document.querySelectorAll('.dpr-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'nutrition') setTimeout(animBars, 150);
+}
+function animBars() {
+  const data = {p:72,c:56,f:28,fi:42};
+  for(const [k,w] of Object.entries(data)) {
+    const el = document.getElementById('nbar-'+k);
+    if(el) { el.style.transition='width 1.2s cubic-bezier(.4,0,.2,1)'; el.style.width=w+'%'; }
+  }
+}
+
+// ── Scroll reveal ──────────────────────────────────────────────────────────
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) { e.target.classList.add('v'); obs.unobserve(e.target); }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.r').forEach(el => obs.observe(el));
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if(t) { e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); }
+  });
+});
+
+// Hero entrance
+window.addEventListener('load', () => {
+  document.querySelectorAll('.hero-eyebrow,.hero-h1,.hero-bottom-bar,.hero-top-right').forEach((el,i) => {
+    el.style.opacity='0'; el.style.transform='translateY(30px)';
+    setTimeout(() => {
+      el.style.transition='all .9s cubic-bezier(.4,0,.2,1)';
+      el.style.opacity='1'; el.style.transform='translateY(0)';
+    }, 200 + i*150);
+  });
+  setTimeout(animBars, 2000);
+});
+
+// Nav scroll
+window.addEventListener('scroll', () => {
+  document.querySelector('nav').style.background =
+    window.scrollY > 60 ? 'rgba(247,243,238,.96)' : 'rgba(247,243,238,.9)';
+});
+
+// ── Scanner: mode toggle ───────────────────────────────────────────────────
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('btn-analysis').classList.toggle('mode-active', mode === 'Analysis Workflow');
+  document.getElementById('btn-recipe').classList.toggle('mode-active', mode === 'Recipe Workflow');
+}
+
+// ── Scanner: image handling ────────────────────────────────────────────────
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) readImageFile(file);
+}
+function handleDrop(e) {
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) readImageFile(file);
+}
+function readImageFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => showPreview(ev.target.result);
+  reader.readAsDataURL(file);
+}
+function loadSample(url) {
+  event.stopPropagation();
+  setStatus('Loading sample image...');
+  fetch(url)
+    .then(r => r.blob())
+    .then(blob => {
+      const reader = new FileReader();
+      reader.onload = ev => showPreview(ev.target.result);
+      reader.readAsDataURL(blob);
+    })
+    .catch(() => setStatus('Could not load sample. Please upload your own image.'));
+}
+function showPreview(dataUrl) {
+  currentImageB64 = dataUrl.split(',')[1];
+  document.getElementById('imgPreview').src = dataUrl;
+  document.getElementById('imgPreviewWrap').style.display = 'block';
+  document.getElementById('dropUI').style.display = 'none';
+  setStatus('Image ready. Click "Run AI Analysis →" to start.');
+}
+function clearImage(e) {
+  e.stopPropagation();
+  currentImageB64 = null;
+  document.getElementById('imgPreviewWrap').style.display = 'none';
+  document.getElementById('dropUI').style.display = 'block';
+  document.getElementById('fileInput').value = '';
+  setStatus('');
+}
+function setStatus(msg) {
+  document.getElementById('scanStatus').textContent = msg;
+}
+
+// ── Progress bar helpers ───────────────────────────────────────────────────
+function setProgress(pct, label) {
+  const bar  = document.getElementById('progressBar');
+  const fill = document.getElementById('progressFill');
+  const lbl  = document.getElementById('progressLabel');
+  if (!bar) return;
+  bar.style.display = 'block';
+  fill.style.width  = pct + '%';
+  if (lbl && label) lbl.textContent = label;
+}
+function hideProgress() {
+  const bar = document.getElementById('progressBar');
+  if (bar) bar.style.display = 'none';
+}
+
+// ── Main analysis call (SSE streaming) ────────────────────────────────────
+function runAnalysis() {
+  if (!currentImageB64) {
+    setStatus('⚠️ Please upload or select a food photo first.');
+    return;
+  }
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Analyzing...';
+  setStatus('🔍 Starting AI pipeline…');
+  setProgress(5, 'Connecting…');
+
+  showLoadingState();
+  document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
+
+  const payload = JSON.stringify({
+    image_b64:   currentImageB64,
+    workflow:    currentMode,
+    diet_filter: document.getElementById('dietFilter').value,
+    user_query:  document.getElementById('userGoal').value,
+  });
+
+  // Use fetch + ReadableStream to consume SSE
+  fetch('/api/analyze-stream', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    payload,
+  }).then(res => {
+    if (!res.ok) {
+      return res.json().then(d => { throw new Error(d.error || 'Server error'); });
+    }
+    const reader  = res.body.getReader();
+    const decoder = new TextDecoder();
+    let   buffer  = '';
+
+    function pump() {
+      return reader.read().then(({ done, value }) => {
+        if (done) {
+          btn.disabled = false;
+          btn.textContent = 'Run AI Analysis →';
+          hideProgress();
+          return;
+        }
+        buffer += decoder.decode(value, { stream: true });
+        // Split on double newline (SSE event boundary)
+        const parts = buffer.split('\n\n');
+        buffer = parts.pop(); // keep incomplete trailing part
+        for (const part of parts) {
+          const line = part.trim();
+          if (!line.startsWith('data:')) continue;
+          try {
+            const event = JSON.parse(line.slice(5).trim());
+            if (event.type === 'progress') {
+              setStatus(event.step);
+              setProgress(event.pct, event.step);
+            } else if (event.type === 'result') {
+              renderResults(event);
+              setStatus('✅ Analysis complete!');
+              setProgress(100, '✅ Done');
+              setTimeout(hideProgress, 1200);
+            } else if (event.type === 'error') {
+              showError(event.message);
+              btn.disabled = false;
+              btn.textContent = 'Run AI Analysis →';
+              hideProgress();
+            }
+          } catch (e) { /* skip malformed event */ }
+        }
+        return pump();
+      });
+    }
+    return pump();
+  }).catch(err => {
+    showError('Network error: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = 'Run AI Analysis →';
+    hideProgress();
+  });
+}
+
+// ── Loading skeleton state ─────────────────────────────────────────────────
+function showLoadingState() {
+  const sk = (h, mb=8) =>
+    `<div class="sk" style="height:${h}px;margin-bottom:${mb}px"></div>`;
+
+  // Detection panel
+  document.getElementById('panel-detect').innerHTML = `
+    <div class="det-layout">
+      <div class="det-ctx-stack">
+        ${[80,80,80,80].map(() => `<div class="det-ctx">${sk(16,6)}${sk(22,0)}</div>`).join('')}
+      </div>
+      <div class="det-items">
+        ${[1,2,3,4].map(() => `<div class="det-item">${sk(48,0)}</div>`).join('')}
+      </div>
+    </div>`;
+
+  // Nutrition panel
+  document.getElementById('panel-nutrition').innerHTML = `
+    <div style="padding:20px">${sk(24,12)}${sk(18,8)}${sk(18,8)}${sk(18,0)}</div>`;
+
+  // Health panel
+  document.getElementById('panel-health').innerHTML = `
+    <div style="padding:20px">${sk(80,12)}${sk(120,0)}</div>`;
+
+  // Recipe panel
+  document.getElementById('panel-recipe').innerHTML = `
+    <div style="padding:20px">${sk(200,12)}${sk(100,0)}</div>`;
+
+  // Activate tab matching the current workflow
+  const loadTab = (currentMode === 'Recipe Workflow') ? 'recipe' : 'detect';
+  document.querySelectorAll('.dpr-btn').forEach(b => {
+    const id = b.getAttribute('onclick').match(/'(\w+)'/)?.[1];
+    b.classList.toggle('active', id === loadTab);
+  });
+  document.querySelectorAll('.dash-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + loadTab);
+  });
+}
+
+// ── Render real results ────────────────────────────────────────────────────
+function renderResults(data) {
+  if (data.detection)  renderDetection(data.detection);
+  if (data.nutrition)  renderNutrition(data.nutrition);
+  if (data.health)     renderHealth(data.health);
+
+  // Always render recipe panel in Recipe Workflow, even if empty/error string
+  if (currentMode === 'Recipe Workflow') {
+    renderRecipe(data.recipe || '');
+  } else if (data.recipe) {
+    renderRecipe(data.recipe);
+  }
+
+  // Activate the first relevant tab
+  const firstTab = (currentMode === 'Recipe Workflow') ? 'recipe' : 'detect';
+  document.querySelectorAll('.dpr-btn').forEach(b => {
+    const id = b.getAttribute('onclick').match(/'(\w+)'/)?.[1];
+    b.classList.toggle('active', id === firstTab);
+  });
+  document.querySelectorAll('.dash-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + firstTab);
+  });
+}
+
+// ── Detection renderer ─────────────────────────────────────────────────────
+function renderDetection(det) {
+  if (!det || typeof det !== 'object') {
+    document.getElementById('panel-detect').innerHTML =
+      `<div style="padding:24px;color:var(--t3)">Detection data unavailable.</div>`;
+    return;
+  }
+  const items   = det.items || [];
+  const meal    = (det.meal_type    || '—').replace(/^./,c=>c.toUpperCase());
+  const cuisine = (det.cuisine      || '—').replace(/^./,c=>c.toUpperCase());
+  const pres    = (det.presentation || '—').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase());
+
+  const confBadge = c => {
+    if (c === 'high')   return 'background:#ECFDF5;color:#16A34A;border:1px solid #BBF7D0';
+    if (c === 'medium') return 'background:#FFFBEB;color:#B45309;border:1px solid #FDE68A';
+    return 'background:#FEF2F2;color:#DC2626;border:1px solid #FCA5A5';
+  };
+
+  const itemsHTML = items.map(i => `
+    <div class="det-item">
+      <div style="width:48px;height:48px;border-radius:12px;background:var(--cream3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px">🍽️</div>
+      <div style="flex:1">
+        <div class="di-name">${esc(i.name || '—')}</div>
+        <div class="di-p">${esc(i.portion || '—')}</div>
+      </div>
+      <span class="di-conf" style="${confBadge(i.confidence)}">${esc(i.confidence || '—')}</span>
+    </div>`).join('');
+
+  document.getElementById('panel-detect').innerHTML = `
+    <div class="det-layout">
+      <div class="det-ctx-stack">
+        <div class="det-ctx"><div class="dc-lab">Meal Type</div><div class="dc-val">🍽️ ${esc(meal)}</div></div>
+        <div class="det-ctx"><div class="dc-lab">Cuisine</div><div class="dc-val">🌍 ${esc(cuisine)}</div></div>
+        <div class="det-ctx"><div class="dc-lab">Presentation</div><div class="dc-val">🏠 ${esc(pres)}</div></div>
+        <div class="det-ctx"><div class="dc-lab">Items Found</div><div class="dc-val" style="color:#16A34A">✓ ${items.length} detected</div></div>
+      </div>
+      <div class="det-items">${itemsHTML || '<div style="color:var(--t3);padding:20px">No items detected.</div>'}</div>
+    </div>`;
+}
+
+// ── Nutrition renderer ─────────────────────────────────────────────────────
+function renderNutrition(nut) {
+  if (!nut || typeof nut !== 'object') {
+    document.getElementById('panel-nutrition').innerHTML =
+      `<div style="padding:24px;color:var(--t3)">Nutrition data unavailable.</div>`;
+    return;
+  }
+  const cals   = nut.total_calories || 0;
+  const macros = nut.macros        || {};
+  const micros = nut.micros        || {};
+  const comp   = nut.diet_compliance || {};
+  const gi     = (nut.glycemic_index || '—').replace(/^./,c=>c.toUpperCase());
+  const items  = nut.per_item       || [];
+
+  const p = macros.protein_g    || 0;
+  const c = macros.carbs_g      || 0;
+  const f = macros.fat_total_g  || 0;
+  const fi= macros.fiber_g      || 0;
+  const tot = Math.max(p+c+f, 1);
+
+  // SVG ring — map cals to 0-3000 range roughly
+  const pct = Math.min(cals / 2400, 1);
+  const circ = 364.4;
+  const dash = circ * (1 - pct);
+
+  const badge = (v, label) => v
+    ? `<span class="cr-tag crt-y">✓ ${label}</span>`
+    : `<span class="cr-tag crt-n">✗ ${label}</span>`;
+
+  const itemRows = items.map(r => `
+    <tr>
+      <td>${esc(r.name||'—')}</td>
+      <td class="pitem-em">${r.calories||'—'}</td>
+      <td>${r.protein_g||'—'}g</td>
+      <td>${r.carbs_g||'—'}g</td>
+      <td>${r.fat_g||'—'}g</td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--t4)">—</td></tr>';
+
+  document.getElementById('panel-nutrition').innerHTML = `
+    <div class="nut-layout">
+      <div class="nut-ring-wrap">
+        <div class="nrw-svg">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="58" fill="none" stroke="#E8DFD3" stroke-width="9"/>
+            <circle cx="70" cy="70" r="58" fill="none" stroke="#E8703A" stroke-width="9"
+              stroke-dasharray="${circ}" stroke-dashoffset="${dash}" stroke-linecap="round"
+              style="transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.2s ease"/>
+          </svg>
+          <div class="nrw-center"><div class="nrc-v">${cals}</div><div class="nrc-u">kcal</div></div>
+        </div>
+        <div class="nrw-sub">GI: ${esc(gi)}</div>
+        <div class="nrw-bars">
+          <div class="nrb"><div class="nrb-dot" style="background:#E8703A"></div><div class="nrb-name">Protein</div><div class="nrb-track"><div class="nrb-fill" style="width:${Math.round(p/tot*100)}%;background:#E8703A;transition:width 1.2s ease"></div></div><div class="nrb-val">${p}g</div></div>
+          <div class="nrb"><div class="nrb-dot" style="background:#D4831E"></div><div class="nrb-name">Carbs</div><div class="nrb-track"><div class="nrb-fill" style="width:${Math.round(c/tot*100)}%;background:#D4831E;transition:width 1.2s ease"></div></div><div class="nrb-val">${c}g</div></div>
+          <div class="nrb"><div class="nrb-dot" style="background:#C8A882"></div><div class="nrb-name">Fat</div><div class="nrb-track"><div class="nrb-fill" style="width:${Math.round(f/tot*100)}%;background:#C8A882;transition:width 1.2s ease"></div></div><div class="nrb-val">${f}g</div></div>
+          <div class="nrb"><div class="nrb-dot" style="background:#22C55E"></div><div class="nrb-name">Fiber</div><div class="nrb-track"><div class="nrb-fill" style="width:${Math.round(fi/tot*100)}%;background:#22C55E;transition:width 1.2s ease"></div></div><div class="nrb-val">${fi}g</div></div>
+        </div>
+      </div>
+      <div class="nut-right">
+        <div class="macro-four">
+          <div class="m4 m4p"><div class="m4-v">${p}g</div><div class="m4-l">Protein</div></div>
+          <div class="m4 m4c"><div class="m4-v">${c}g</div><div class="m4-l">Carbs</div></div>
+          <div class="m4 m4f"><div class="m4-v">${f}g</div><div class="m4-l">Fat</div></div>
+          <div class="m4 m4fi"><div class="m4-v">${fi}g</div><div class="m4-l">Fiber</div></div>
+        </div>
+        <div class="micro-row">
+          <div class="mr-item"><div class="mr-icon">🧂</div><div class="mr-val">${micros.sodium_mg||'—'}<span style="font-size:7px">mg</span></div><div class="mr-name">Sodium</div></div>
+          <div class="mr-item"><div class="mr-icon">🫀</div><div class="mr-val">${micros.potassium_mg||'—'}<span style="font-size:7px">mg</span></div><div class="mr-name">Potassium</div></div>
+          <div class="mr-item"><div class="mr-icon">🦷</div><div class="mr-val">${micros.calcium_mg||'—'}<span style="font-size:7px">mg</span></div><div class="mr-name">Calcium</div></div>
+          <div class="mr-item"><div class="mr-icon">🩸</div><div class="mr-val">${micros.iron_mg||'—'}<span style="font-size:7px">mg</span></div><div class="mr-name">Iron</div></div>
+          <div class="mr-item"><div class="mr-icon">🍋</div><div class="mr-val">${micros.vitamin_c_mg||'—'}<span style="font-size:7px">mg</span></div><div class="mr-name">Vit C</div></div>
+          <div class="mr-item"><div class="mr-icon">☀️</div><div class="mr-val">${micros.vitamin_d_iu||'—'}<span style="font-size:7px">IU</span></div><div class="mr-name">Vit D</div></div>
+        </div>
+        <div class="comp-row">
+          ${badge(comp.vegan,'Vegan')}${badge(comp.vegetarian,'Vegetarian')}
+          ${badge(comp.gluten_free,'Gluten-Free')}${badge(comp.keto,'Keto')}
+        </div>
+        <div class="pit-wrap">
+          <table class="pit">
+            <thead><tr><th>Item</th><th>Kcal</th><th>Protein</th><th>Carbs</th><th>Fat</th></tr></thead>
+            <tbody>${itemRows}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Health renderer ────────────────────────────────────────────────────────
+function renderHealth(healthText) {
+  if (!healthText) {
+    document.getElementById('panel-health').innerHTML =
+      `<div style="padding:24px;color:var(--t3)">Health data unavailable.</div>`;
+    return;
+  }
+
+  // Parse score from "Health Score — X/10" pattern
+  const scoreMatch = healthText.match(/(\d+(?:\.\d+)?)\s*\/\s*10/);
+  const score = scoreMatch ? parseFloat(scoreMatch[1]) : 7;
+  const circ = 188.5;
+  const offset = circ * (1 - score / 10);
+
+  // Parse sections
+  const sections = [
+    { key: 'Strengths',       head: 'hg4-gn', emoji: '✅ Strengths' },
+    { key: 'Concerns',        head: 'hg4-or', emoji: '⚠️ Concerns & Gaps' },
+    { key: 'Recommendations', head: 'hg4-cy', emoji: '🎯 Recommendations' },
+    { key: 'Smart Swaps',     head: 'hg4-pu', emoji: '🔄 Smart Swaps' },
+  ];
+
+  const dotColor = { 'hg4-gn':'#16A34A','hg4-or':'var(--or)','hg4-cy':'#0891B2','hg4-pu':'#7C3AED' };
+
+  // Split health text into lines, group by sections
+  const lines = healthText.split('\n').map(l => l.trim()).filter(Boolean);
+  const parsed = {};
+  let curKey = null;
+  for (const line of lines) {
+    const hdrMatch = sections.find(s => line.includes(s.emoji.replace(/[^\w\s]/g,'').trim()) || line.includes(s.key));
+    if (hdrMatch) { curKey = hdrMatch.key; parsed[curKey] = []; continue; }
+    if (curKey && (line.startsWith('-') || line.startsWith('•') || line.startsWith('*'))) {
+      parsed[curKey].push(line.replace(/^[-•*]\s*/,''));
+    } else if (curKey && line && !line.startsWith('#')) {
+      parsed[curKey].push(line);
+    }
+  }
+
+  const boxHTML = sections.map(s => {
+    const items = (parsed[s.key] || []).slice(0,4);
+    const color = dotColor[s.head];
+    return `
+      <div class="hg4">
+        <div class="hg4-head ${s.head}">${s.emoji}</div>
+        <div class="hg4-items">
+          ${items.length
+            ? items.map(t => `<div class="hg4-item"><span class="hg4-dot" style="background:${color}"></span>${esc(t)}</div>`).join('')
+            : `<div class="hg4-item" style="color:var(--t4)">—</div>`}
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('panel-health').innerHTML = `
+    <div class="health-layout">
+      <div class="hs-banner">
+        <div class="hsb-ring">
+          <svg width="76" height="76" viewBox="0 0 76 76">
+            <circle cx="38" cy="38" r="30" fill="none" stroke="rgba(232,112,58,.2)" stroke-width="7"/>
+            <circle cx="38" cy="38" r="30" fill="none" stroke="#E8703A" stroke-width="7"
+              stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"
+              style="transform:rotate(-90deg);transform-origin:50% 50%"/>
+          </svg>
+          <div class="hsb-num">${score}</div>
+        </div>
+        <div class="hsb-info">
+          <h3>Health Score — ${score} / 10</h3>
+          <p>AI-powered evaluation by five specialized agents using clinical nutrition guidelines.</p>
+        </div>
+      </div>
+      <div class="health-grid-4">${boxHTML}</div>
+    </div>`;
+}
+
+// ── Recipe renderer ────────────────────────────────────────────────────────
+function renderRecipe(recipeText) {
+  if (!recipeText || recipeText.trim() === '') {
+    // Only show the "switch mode" hint if we're not already in Recipe Workflow
+    if (currentMode !== 'Recipe Workflow') {
+      document.getElementById('panel-recipe').innerHTML =
+        `<div style="padding:24px;color:var(--t3)">Switch to Recipe Workflow to generate a recipe.</div>`;
+    }
+    // In Recipe Workflow an empty string means loading/retry is in progress — leave the skeleton
+    return;
+  }
+
+  // Render markdown-like recipe as styled HTML.
+  // Order matters: escape HTML first, then apply inline styles (bold/italic)
+  // BEFORE block-level replacements so formatting inside headings works correctly.
+  const html = recipeText
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    // Inline formatting first
+    .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--or)">$1</strong>')
+    .replace(/\*(.+?)\*/g,     '<em style="color:var(--t3)">$1</em>')
+    // Block headings after inline so bold inside headings is already rendered
+    .replace(/### (.+)/g, '<h4 style="font-family:\'Playfair Display\',serif;font-size:1rem;font-weight:700;color:var(--or);margin:16px 0 8px">$1</h4>')
+    .replace(/## (.+)/g,  '<h3 style="font-family:\'Playfair Display\',serif;font-size:1.2rem;font-weight:900;color:var(--t1);margin:20px 0 10px">$1</h3>')
+    .replace(/^- (.+)/gm,     '<div style="display:flex;gap:8px;margin-bottom:6px;font-size:13px;color:var(--t2)"><span style="color:var(--or);flex-shrink:0">·</span>$1</div>')
+    .replace(/^\d+\. (.+)/gm, (m,s,i) => `<div style="display:flex;gap:10px;margin-bottom:8px;font-size:13px;color:var(--t2)"><span style="min-width:22px;height:22px;border-radius:6px;background:rgba(232,112,58,.12);border:1px solid rgba(232,112,58,.2);display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:var(--or)">${m.match(/^(\d+)/)[1]}</span>${s}</div>`)
+    .replace(/\|(.+)\|/g, (m) => {
+      const cells = m.split('|').filter(c=>c.trim()&&!c.match(/^[-:\s]+$/));
+      if (!cells.length) return '';
+      const isTh = m.includes('---');
+      if (isTh) return '';
+      const tag = cells.join('').match(/Calories|Protein|Carbs|Item/i) ? 'th' : 'td';
+      return `<tr>${cells.map(c=>`<${tag} style="padding:8px 12px;border-bottom:1px solid var(--cream3);font-size:12px;${tag==='th'?'font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--t4);font-size:9px':'color:var(--t2)'}">${c.trim()}</${tag}>`).join('')}</tr>`;
+    })
+    .replace(/(<tr>.*?<\/tr>)+/gs, m => `<div style="border-radius:14px;overflow:hidden;border:1px solid var(--cream3);margin:8px 0"><table style="width:100%;border-collapse:collapse">${m}</table></div>`)
+    .replace(/---+/g, '<hr style="border:none;border-top:1px solid var(--cream3);margin:16px 0"/>')
+    .replace(/\n{2,}/g, '<br/>')
+    .replace(/\n/g, '<br/>');
+
+  document.getElementById('panel-recipe').innerHTML = `
+    <div style="padding:4px 0;max-width:820px;line-height:1.7;font-size:13px;color:var(--t2)">
+      ${html}
+    </div>`;
+}
+
+// ── Error display ──────────────────────────────────────────────────────────
+function showError(msg) {
+  setStatus('❌ ' + msg);
+  const errHTML = `
+    <div style="padding:32px;text-align:center">
+      <div style="font-size:40px;margin-bottom:16px">❌</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--t1);margin-bottom:8px">Analysis Failed</div>
+      <div style="font-size:13px;color:var(--t3);max-width:400px;margin:0 auto">${esc(msg)}</div>
+    </div>`;
+  ['detect','nutrition','health','recipe'].forEach(id => {
+    document.getElementById('panel-'+id).innerHTML = errHTML;
+  });
+}
+
+// ── HTML escape helper ─────────────────────────────────────────────────────
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

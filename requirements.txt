@@ -1,0 +1,18 @@
+# NourishBot — Python dependencies
+# Frameworks
+agno
+langchain
+langchain-groq
+langchain-core
+
+# Groq SDK (used directly by Agno)
+groq
+
+# UI
+gradio
+
+# Image processing
+pillow
+# Utilities
+python-dotenv
+requests
