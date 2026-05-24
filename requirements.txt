@@ -19,3 +19,5 @@ gradio==4.28.3
 pillow
 python-dotenv
 requests
+Flask
+
